@@ -1,75 +1,363 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Film Night Master Pro</title>
-    <style>
-        body { font-family: -apple-system, sans-serif; background: #000; color: #e0e0e0; padding: 20px; display: flex; justify-content: center; }
-        .card { background: #1a1a1a; padding: 25px; border-radius: 16px; border: 1px solid #333; width: 100%; max-width: 400px; }
-        h2 { color: #ffcc00; margin-top: 0; text-align: center; font-size: 1.2em; letter-spacing: 1px; }
-        label { display: block; margin-bottom: 6px; font-weight: bold; font-size: 0.75em; color: #777; text-transform: uppercase; }
-        select { width: 100%; padding: 15px; margin-bottom: 20px; border: 1px solid #444; border-radius: 8px; background: #222; color: #ffcc00; font-size: 1.1em; cursor: pointer; -webkit-appearance: none; }
-        .eu-container { display: flex; align-items: center; background: #2d1414; padding: 10px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #4d1a1a; }
-        .eu-container input { margin-right: 10px; transform: scale(1.5); }
-        .eu-container span { font-size: 0.85em; font-weight: bold; color: #ff6b6b; }
-        .film-select { border: 1px solid #ffcc00; background: #2d2d14; color: #fff; font-weight: bold; }
-        .btn-group { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
-        button { padding: 15px; border: none; border-radius: 8px; font-weight: bold; font-size: 1em; cursor: pointer; }
-        .calc-btn { background: #ffcc00; color: black; }
-        .clear-btn { background: #333; color: #999; }
-        .result-box { margin-top: 25px; padding: 20px; background: #222; border-radius: 10px; border-left: 5px solid #ffcc00; display: none; }
-        .val-big { color: #00ff88; font-size: 2.2em; font-weight: bold; display: block; margin: 5px 0; }
-        .val-small { color: #ffcc00; font-weight: bold; }
-        .stat-row { display: flex; justify-content: space-between; font-size: 0.9em; margin-top: 10px; }
-        .info { font-size: 0.7em; color: #555; text-align: center; margin-top: 20px; line-height: 1.4; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1322">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Film Night Master</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --sky: #0b1322;
+    --sky-deep: #060a13;
+    --dusk: #16223a;
+    --star: #e8ecf4;
+    --haze: #8792aa;
+    --faint: #4a5670;
+    --hair: rgba(232,236,244,0.09);
+    --sodium: #ff9b3d;
+    --sodium-glow: rgba(255,155,61,0.45);
+    --warn: #f2a48f;
+    --edge: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --body: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+body.night {
+    --sky: #000; --sky-deep: #000; --dusk: #1a0303;
+    --star: #ff4133; --haze: #b3261c; --faint: #5e120d;
+    --hair: rgba(255,65,51,0.16);
+    --sodium: #ff4133; --sodium-glow: rgba(255,65,51,0.35); --warn: #ff6b5f;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+html { background: var(--sky-deep); }
+body {
+    font-family: var(--body);
+    color: var(--star);
+    background: radial-gradient(130% 70% at 50% 0%, var(--dusk) 0%, var(--sky) 55%, var(--sky-deep) 100%) no-repeat;
+    background-color: var(--sky-deep);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: color .35s;
+}
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--sodium); outline-offset: 3px; border-radius: 6px; }
+
+.app { max-width: 440px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 22px 48px; }
+
+/* ---------- Top bar ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.modes { display: flex; gap: 22px; }
+.mode {
+    background: none; border: 0; padding: 6px 0; cursor: pointer;
+    font: 500 19px var(--edge); letter-spacing: 0.04em; color: var(--faint);
+    border-bottom: 1.5px solid transparent; transition: color .2s, border-color .2s;
+}
+.mode.active { color: var(--star); border-bottom-color: var(--sodium); }
+.night-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid var(--hair); background: rgba(255,255,255,0.02);
+    display: grid; place-items: center; cursor: pointer; color: var(--haze);
+}
+.night-btn svg { width: 18px; height: 18px; }
+body.night .night-btn { color: var(--sodium); border-color: var(--faint); }
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* ---------- Sentence-style inputs ---------- */
+.lead { font-size: 15px; color: var(--haze); margin: 0 0 8px; }
+.time-entry { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.time-entry input {
+    width: 3.6ch; min-width: 0; flex: none;
+    background: none; border: 0; border-bottom: 1.5px solid var(--faint);
+    font: 500 64px/1 var(--edge); color: var(--star); padding: 0 0 2px;
+    font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield;
+}
+.time-entry input::-webkit-outer-spin-button, .time-entry input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.time-entry input:focus { border-bottom-color: var(--sodium); }
+.unit-toggle { display: flex; gap: 4px; }
+.unit-toggle button {
+    background: none; border: 1px solid var(--hair); border-radius: 99px; cursor: pointer;
+    padding: 5px 12px; font: 500 15px var(--edge); letter-spacing: 0.05em; color: var(--haze);
+}
+.unit-toggle button.on { color: var(--sky-deep); background: var(--star); border-color: var(--star); }
+body.night .unit-toggle button.on { color: #000; }
+
+.presets { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 0 -22px 26px; padding-left: 22px; padding-right: 22px; scrollbar-width: none; }
+.presets::-webkit-scrollbar { display: none; }
+.presets button {
+    flex: none; background: none; border: 1px solid var(--hair); border-radius: 8px; cursor: pointer;
+    padding: 7px 11px; font: 500 15px var(--edge); color: var(--haze); letter-spacing: 0.03em;
+}
+.presets button.on { border-color: var(--sodium); color: var(--sodium); }
+
+/* ---------- Film strip chooser ---------- */
+.films { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+.film {
+    position: relative; text-align: left; cursor: pointer;
+    background: rgba(255,255,255,0.025); border: 1px solid var(--hair); border-radius: 10px;
+    padding: 0 0 10px; overflow: hidden; transition: border-color .2s, background .2s;
+}
+.film .chip { display: block; height: 8px; background: var(--c); opacity: .55; transition: opacity .2s; }
+body.night .film .chip { background: var(--faint); }
+.film .maker { display: block; padding: 9px 9px 0; font-size: 11px; color: var(--faint); }
+.film .name { display: block; padding: 1px 9px 0; font: 600 17px/1.1 var(--edge); color: var(--haze); letter-spacing: 0.02em; }
+.film.on { border-color: var(--star); background: rgba(255,255,255,0.05); }
+.film.on .chip { opacity: 1; }
+.film.on .name { color: var(--star); }
+body.night .film.on { border-color: var(--sodium); }
+body.night .film.on .chip { background: var(--sodium); }
+.film-note { font-size: 12.5px; color: var(--faint); margin: 0 0 6px; min-height: 1.4em; }
+
+/* ---------- Dial ---------- */
+.dial-wrap { position: relative; width: 100%; max-width: 340px; margin: 34px auto 0; aspect-ratio: 1; }
+.dial { width: 100%; height: 100%; overflow: visible; }
+.dial .tick { stroke: var(--faint); stroke-width: 1; }
+.dial .tick.major { stroke: var(--haze); stroke-width: 1.5; }
+.dial .tick-label { fill: var(--faint); font: 500 12px var(--edge); letter-spacing: 0.04em; }
+.dial .track { stroke: var(--hair); }
+.dial .metered { stroke: var(--haze); opacity: .7; transition: stroke-dasharray .6s cubic-bezier(.2,.8,.2,1); }
+.dial .trail { stroke: var(--sodium); filter: url(#glow); transition: stroke-dasharray .6s cubic-bezier(.2,.8,.2,1); }
+.dial .progress { stroke: var(--star); }
+.dial-center {
+    position: absolute; inset: 22% 18%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+}
+.dial-center .say { font-size: 14px; color: var(--haze); }
+.dial-center .big { font: 500 76px/0.95 var(--edge); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+.dial-center .unit { font: 500 17px var(--edge); letter-spacing: 0.06em; color: var(--haze); }
+.dial-center .big.small { font-size: 58px; }
+
+.legend { display: flex; justify-content: center; gap: 18px; margin-top: 2px; font-size: 12.5px; color: var(--haze); }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 7px; vertical-align: middle; background: var(--c); }
+
+/* ---------- Timer ---------- */
+.timer-row { display: flex; gap: 10px; margin: 22px 0 0; }
+.open-btn {
+    flex: 1; height: 56px; border-radius: 99px; cursor: pointer;
+    border: 1px solid var(--sodium); background: var(--sodium); color: #1b0e02;
+    font: 600 20px var(--edge); letter-spacing: 0.06em;
+    box-shadow: 0 0 28px -6px var(--sodium-glow);
+    transition: background .2s, color .2s;
+}
+.open-btn.running { background: transparent; color: var(--sodium); }
+body.night .open-btn { color: #000; }
+body.night .open-btn.running { color: var(--sodium); }
+.open-btn:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.reset-btn {
+    width: 56px; height: 56px; border-radius: 50%; cursor: pointer; flex: none;
+    border: 1px solid var(--hair); background: none; color: var(--haze); display: grid; place-items: center;
+}
+.reset-btn svg { width: 20px; height: 20px; }
+
+/* ---------- Detail lines ---------- */
+.details { margin-top: 28px; border-top: 1px solid var(--hair); }
+.line { display: flex; justify-content: space-between; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--hair); font-size: 14.5px; color: var(--haze); }
+.line b { font: 500 19px var(--edge); color: var(--star); letter-spacing: 0.03em; font-weight: 500; }
+.notes { margin-top: 16px; display: grid; gap: 10px; }
+.notes p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--haze); }
+.notes p:empty { display: none; }
+.notes .dev { color: var(--star); }
+.notes .warn { color: var(--warn); }
+.notes .src { color: var(--faint); font-size: 12.5px; }
+
+.err { color: var(--warn); font-size: 13px; margin: -6px 0 14px; display: none; }
+
+/* ---------- Metering view ---------- */
+.field { margin-bottom: 20px; }
+.field > span { display: block; font-size: 14px; color: var(--haze); margin-bottom: 8px; }
+.sel { position: relative; }
+.sel::after {
+    content: ""; position: absolute; right: 4px; top: 50%; width: 7px; height: 7px; margin-top: -6px;
+    border-right: 1.5px solid var(--haze); border-bottom: 1.5px solid var(--haze); transform: rotate(45deg); pointer-events: none;
+}
+.sel select {
+    width: 100%; background: none; border: 0; border-bottom: 1.5px solid var(--faint); border-radius: 0;
+    padding: 4px 24px 8px 0; font: 500 30px var(--edge); letter-spacing: 0.02em;
+    -webkit-appearance: none; appearance: none; cursor: pointer; outline: none;
+}
+.sel select:focus { border-bottom-color: var(--sodium); }
+.sel select:disabled { opacity: .3; }
+.sel select option { background: #16223a; color: #e8ecf4; font-size: 16px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 0 22px; cursor: pointer; }
+.switch-row strong { display: block; font-weight: 500; font-size: 15px; }
+.switch-row small { display: block; font-size: 13px; color: var(--faint); margin-top: 2px; }
+.switch { position: relative; width: 46px; height: 28px; flex: none; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch .track { position: absolute; inset: 0; border-radius: 99px; background: var(--dusk); border: 1px solid var(--hair); transition: background .2s; }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--haze); transition: transform .22s, background .2s; }
+.switch input:checked + .track { background: var(--sodium); }
+.switch input:checked + .track::after { transform: translateX(18px); background: #fff; }
+body.night .switch input:checked + .track::after { background: #000; }
+.switch input:focus-visible + .track { outline: 2px solid var(--sodium); outline-offset: 3px; }
+
+.meter-result { margin-top: 10px; padding-top: 22px; border-top: 1px solid var(--hair); display: none; }
+.meter-result .say { font-size: 15px; color: var(--haze); margin: 0; }
+.meter-result .big { font: 500 72px/1 var(--edge); margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.meter-result .sub { font-size: 13.5px; color: var(--faint); margin: 0 0 6px; }
+.send-btn {
+    margin-top: 18px; width: 100%; height: 52px; border-radius: 99px; cursor: pointer;
+    background: none; border: 1px solid var(--sodium); color: var(--sodium);
+    font: 600 18px var(--edge); letter-spacing: 0.05em;
+}
+
+.foot { margin-top: 36px; font-size: 12px; color: var(--faint); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dial .metered, .dial .trail { transition: none; }
+}
+</style>
 </head>
 <body>
+<div class="app">
 
-<div class="card">
-    <h2>FILM NIGHT MASTER</h2>
-    
-    <label>Film Stock</label>
-    <select id="filmSelect" class="film-select">
-        <option value="1.35">Kodak Portra 400</option>
-        <option value="1.53">Kodak Tri-X 400</option>
-        <option value="1.28">Kodak T-Max 400</option>
-    </select>
+    <header class="top">
+        <nav class="modes" aria-label="Tools">
+            <button class="mode active" data-view="recipTab" onclick="showTab('recipTab')">Reciprocity</button>
+            <button class="mode" data-view="meterTab" onclick="showTab('meterTab')">Metering</button>
+        </nav>
+        <button class="night-btn" id="nightBtn" onclick="toggleNight()" aria-label="Red night-vision mode" title="Red night-vision mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        </button>
+    </header>
 
-    <div class="eu-container">
-        <input type="checkbox" id="euToggle" onchange="toggleEU()">
-        <span>SHADOW IS "E.u." (Too Dark)</span>
-    </div>
-
-    <label id="shadLabel">Shadow Reading (1° Spot)</label>
-    <select id="shadowSelect"></select>
-
-    <label>Highlight Reading (1° Spot)</label>
-    <select id="highSelect"></select>
-
-    <div class="btn-group">
-        <button class="calc-btn" onclick="calculate()">CALCULATE</button>
-        <button class="clear-btn" onclick="clearAll()">CLEAR</button>
-    </div>
-
-    <div id="results" class="result-box">
-        <span style="font-size: 0.8em; color: #888;">FINAL EXPOSURE TIME:</span>
-        <span id="finalVal" class="val-big">0.0s</span>
-        
-        <div class="stat-row">
-            <span>Base Exposure:</span>
-            <span id="baseVal" class="val-small">0s</span>
+    <!-- ================= RECIPROCITY (default) ================= -->
+    <main id="recipTab" class="view active">
+        <p class="lead">My meter says</p>
+        <div class="time-entry">
+            <input type="number" id="rfTime" inputmode="decimal" min="0" step="any" value="30" aria-label="Metered exposure time">
+            <div class="unit-toggle" role="group" aria-label="Unit">
+                <button id="uSec" class="on" onclick="setUnit(1)">sec</button>
+                <button id="uMin" onclick="setUnit(60)">min</button>
+            </div>
         </div>
-        <div class="stat-row">
-            <span id="statLabel">Contrast Range:</span>
-            <span id="stopDiff" class="val-small">0 stops</span>
+        <div class="presets" id="presets" aria-label="Common times"></div>
+        <div id="rfErr" class="err">Enter a metered time above zero.</div>
+
+        <p class="lead">on</p>
+        <div class="films" role="radiogroup" aria-label="Film stock">
+            <button class="film on" role="radio" aria-checked="true" data-film="portra400" style="--c:#d9a86c" onclick="pickFilm(this)"><i class="chip"></i><span class="maker">Kodak</span><span class="name">Portra 400</span></button>
+            <button class="film" role="radio" aria-checked="false" data-film="hp5" style="--c:#9aa3ad" onclick="pickFilm(this)"><i class="chip"></i><span class="maker">Ilford</span><span class="name">HP5 Plus</span></button>
+            <button class="film" role="radio" aria-checked="false" data-film="cs800t" style="--c:#c8553d" onclick="pickFilm(this)"><i class="chip"></i><span class="maker">CineStill</span><span class="name">800T</span></button>
+            <button class="film" role="radio" aria-checked="false" data-film="trix400" style="--c:#e3c23a" onclick="pickFilm(this)"><i class="chip"></i><span class="maker">Kodak</span><span class="name">Tri-X 400</span></button>
         </div>
-        <div id="recipNote" style="font-size: 0.75em; color: #ff6b6b; margin-top: 10px; font-style: italic;"></div>
-    </div>
+        <p class="film-note" id="filmNote"></p>
+
+        <div class="dial-wrap">
+            <svg class="dial" id="dial" viewBox="0 0 300 300" aria-hidden="true">
+                <defs>
+                    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="3.2" result="b"/>
+                        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                </defs>
+                <g id="ticks"></g>
+                <path id="trackPath" class="track" fill="none" stroke-width="10" stroke-linecap="round"/>
+                <path id="meterPath" class="metered" fill="none" stroke-width="3" stroke-linecap="round"/>
+                <path id="trailPath" class="trail" fill="none" stroke-width="7" stroke-linecap="round"/>
+                <path id="progPath" class="progress" fill="none" stroke-width="7" stroke-linecap="round"/>
+            </svg>
+            <div class="dial-center" aria-live="polite">
+                <span class="say" id="say">Open the shutter for</span>
+                <span class="big" id="rfFinal">–</span>
+                <span class="unit" id="rfUnitLabel">seconds</span>
+            </div>
+        </div>
+        <div class="legend">
+            <span style="--c:var(--haze)">Metered</span>
+            <span style="--c:var(--sodium)">Corrected</span>
+        </div>
+
+        <div class="timer-row">
+            <button class="open-btn" id="openBtn" onclick="toggleTimer()">Start exposure timer</button>
+            <button class="reset-btn" id="resetBtn" onclick="resetTimer()" aria-label="Reset timer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            </button>
+        </div>
+
+        <div class="details">
+            <div class="line"><span>Metered</span><b id="rfMetered">–</b></div>
+            <div class="line"><span>Extra exposure</span><b id="rfStops">–</b></div>
+            <div class="line"><span>Time multiplier</span><b id="rfMult">–</b></div>
+        </div>
+        <div class="notes">
+            <p id="rfDev" class="dev"></p>
+            <p id="rfWarn" class="warn"></p>
+            <p id="rfSrc" class="src"></p>
+        </div>
+    </main>
+
+    <!-- ================= METERING ================= -->
+    <main id="meterTab" class="view">
+        <div class="field">
+            <span>Film</span>
+            <div class="sel">
+                <select id="filmSelect" onchange="calculate()">
+                    <option value="1.35">Kodak Portra 400</option>
+                    <option value="1.53">Kodak Tri-X 400</option>
+                    <option value="1.28">Kodak T-Max 400</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="pair">
+            <div class="field">
+                <span id="shadLabel">Shadow, 1° spot</span>
+                <div class="sel"><select id="shadowSelect" onchange="calculate()"></select></div>
+            </div>
+            <div class="field">
+                <span>Highlight, 1° spot</span>
+                <div class="sel"><select id="highSelect" onchange="calculate()"></select></div>
+            </div>
+        </div>
+
+        <label class="switch-row" for="euToggle">
+            <span>
+                <strong>Shadow reads E.u.</strong>
+                <small>Too dark to meter, so expose from the highlight</small>
+            </span>
+            <span class="switch">
+                <input type="checkbox" id="euToggle" onchange="toggleEU(); calculate()">
+                <span class="track"></span>
+            </span>
+        </label>
+
+        <div id="results" class="meter-result">
+            <p class="say">Final exposure</p>
+            <div class="big" id="finalVal">–</div>
+            <p class="sub"><span id="recipNote"></span></p>
+            <div class="details" style="margin-top:14px">
+                <div class="line"><span>Base exposure</span><b id="baseVal">–</b></div>
+                <div class="line"><span id="statLabel">Contrast range</span><b id="stopDiff">–</b></div>
+            </div>
+            <button class="send-btn" onclick="sendToReciprocity()">Correct for reciprocity</button>
+        </div>
+    </main>
+
+    <p class="foot">The moon button switches to red light to keep your night vision.</p>
 </div>
 
 <script>
+/* ===================== Views & night mode ===================== */
+function showTab(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
+    document.querySelectorAll('.mode').forEach(b => b.classList.toggle('active', b.dataset.view === id));
+}
+function toggleNight() {
+    const on = document.body.classList.toggle('night');
+    document.querySelector('meta[name="theme-color"]').content = on ? "#000000" : "#0b1322";
+    try { localStorage.setItem('fnm-night', on ? '1' : '0'); } catch (e) {}
+}
+try { if (localStorage.getItem('fnm-night') === '1') toggleNight(); } catch (e) {}
+
+/* ===================== METERING (original logic) ===================== */
 const speeds = [
     { l: "1/8000", v: 1/8000 }, { l: "1/4000", v: 1/4000 }, { l: "1/2000", v: 1/2000 },
     { l: "1/1000", v: 1/1000 }, { l: "1/500", v: 1/500 }, { l: "1/250", v: 1/250 },
@@ -79,6 +367,7 @@ const speeds = [
     { l: "4\"", v: 4 }, { l: "8\"", v: 8 }, { l: "15\"", v: 15 },
     { l: "30\"", v: 30 }, { l: "45\"", v: 45 }, { l: "60\"", v: 60 }
 ];
+let lastBaseExposure = null;
 
 function populate() {
     const s = document.getElementById('shadowSelect');
@@ -88,14 +377,13 @@ function populate() {
         o.value = sp.v; o.text = sp.l;
         s.add(o.cloneNode(true)); h.add(o);
     });
+    s.value = 4; h.value = 1/15;
 }
 
 function toggleEU() {
     const isEU = document.getElementById('euToggle').checked;
-    const shadSelect = document.getElementById('shadowSelect');
-    shadSelect.disabled = isEU;
-    shadSelect.style.opacity = isEU ? "0.3" : "1";
-    document.getElementById('shadLabel').style.opacity = isEU ? "0.3" : "1";
+    document.getElementById('shadowSelect').disabled = isEU;
+    document.getElementById('shadLabel').style.opacity = isEU ? "0.35" : "1";
 }
 
 function formatTime(val) {
@@ -118,24 +406,24 @@ function calculate() {
     let tBase;
 
     if (isEU) {
-        // Highlight Anchor: Place highlight 2.5 stops ABOVE gray
-        // Math: Highlight Reading * 2^2.5 (approx 5.6x time)
+        // Highlight anchor: place highlight 2.5 stops above gray (2^2.5 ≈ 5.65)
         tBase = tHigh * 5.65;
-        document.getElementById('statLabel').innerText = "Mode:";
-        document.getElementById('stopDiff').innerText = "Highlight Anchor";
+        document.getElementById('statLabel').innerText = "Placement";
+        document.getElementById('stopDiff').innerText = "Highlight";
     } else {
         const tShad = parseFloat(document.getElementById('shadowSelect').value);
-        tBase = tShad / 4; // Shadow Anchor: 2 stops below gray
+        tBase = tShad / 4; // Shadow anchor: 2 stops below gray
         let diff = Math.log2(tShad / tHigh);
-        document.getElementById('statLabel').innerText = "Contrast Range:";
+        document.getElementById('statLabel').innerText = "Contrast range";
         document.getElementById('stopDiff').innerText = diff.toFixed(1) + " stops";
     }
 
     let tFinal = tBase >= 1 ? Math.pow(tBase, exponent) : tBase;
-    
+    lastBaseExposure = tBase;
+
     document.getElementById('baseVal').innerText = formatTime(tBase);
     document.getElementById('finalVal').innerText = formatTime(tFinal);
-    document.getElementById('recipNote').innerText = tBase >= 1 ? "+ Reciprocity Applied" : "No adjustment needed";
+    document.getElementById('recipNote').innerText = tBase >= 1 ? "Includes this tab's reciprocity factor" : "Short enough that no reciprocity correction is needed";
     document.getElementById('results').style.display = 'block';
 }
 
@@ -145,7 +433,323 @@ function clearAll() {
     document.getElementById('results').style.display = 'none';
 }
 
+function sendToReciprocity() {
+    if (lastBaseExposure === null) return;
+    const useMin = lastBaseExposure >= 120;
+    setUnit(useMin ? 60 : 1, true);
+    const v = useMin ? lastBaseExposure / 60 : lastBaseExposure;
+    document.getElementById('rfTime').value = parseFloat(v.toFixed(2));
+    showTab('recipTab');
+    calcReciprocity();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ===================== RECIPROCITY ===================== */
+/*
+  Sources per film:
+  - Kodak Tri-X 400: Kodak tech pub F-4017 table. 1s -> 2s, 10s -> 50s, 100s -> 1200s,
+    with development -10% / -20% / -30%. 1/10s and shorter: no change.
+    Interpolated on a log-log scale; the 10s->100s slope is extended past 100s.
+  - Ilford HP5 Plus: Ilford reciprocity sheet. Tc = Tm^1.31 for Tm > 1s.
+  - Kodak Portra 400: Kodak E-4050 gives no data past 1s ("make tests").
+    Community fit for Portra 160/400: extra stops = 0.5167 * ln(Tm) - 0.2.
+  - CineStill 800T: no published data. Community estimate Tc = Tm^1.30.
+*/
+const TRIX_TABLE = [ [0.1, 0.1, 0], [1, 2, -10], [10, 50, -20], [100, 1200, -30] ];
+
+function interpLogLog(t, table) {
+    let i = 0;
+    while (i < table.length - 2 && t > table[i + 1][0]) i++;
+    const [x0, y0, d0] = table[i];
+    const [x1, y1, d1] = table[i + 1];
+    const f = (Math.log(t) - Math.log(x0)) / (Math.log(x1) - Math.log(x0));
+    const y = Math.exp(Math.log(y0) + f * (Math.log(y1) - Math.log(y0)));
+    const dev = Math.max(-30, Math.min(0, d0 + f * (d1 - d0)));
+    return { tc: y, dev: dev };
+}
+
+const FILMS = {
+    trix400: {
+        threshold: 0.1, official: true,
+        calc: t => interpLogLog(t, TRIX_TABLE),
+        note: "Kodak's published reciprocity table",
+        source: "Kodak data sheet F-4017: 1s→2s, 10s→50s, 100s→1200s, read between points."
+    },
+    hp5: {
+        threshold: 1, official: true,
+        calc: t => ({ tc: Math.pow(t, 1.31) }),
+        note: "Ilford's published reciprocity formula",
+        source: "Ilford reciprocity sheet: corrected time = metered time ^ 1.31."
+    },
+    portra400: {
+        threshold: 1, official: false,
+        calc: t => {
+            const stops = Math.max(0, 0.5167 * Math.log(t) - 0.2);
+            return { tc: t * Math.pow(2, stops) };
+        },
+        note: "Photographer-tested estimate. Kodak publishes nothing past 1s",
+        source: "Community fit: extra stops = 0.5167 × ln(metered) − 0.2."
+    },
+    cs800t: {
+        threshold: 1, official: false,
+        calc: t => ({ tc: Math.pow(t, 1.30) }),
+        note: "Photographer-tested estimate. CineStill publishes no data",
+        source: "Community estimate: corrected time = metered time ^ 1.30."
+    }
+};
+
+let rfUnit = 1;
+let filmKey = 'portra400';
+let correctedSec = 0;
+
+const PRESETS = [[1,"1s"],[2,"2s"],[4,"4s"],[8,"8s"],[15,"15s"],[30,"30s"],[60,"1m"],[120,"2m"],[240,"4m"],[480,"8m"]];
+
+function buildPresets() {
+    const wrap = document.getElementById('presets');
+    PRESETS.forEach(([s, l]) => {
+        const b = document.createElement('button');
+        b.textContent = l; b.dataset.s = s;
+        b.onclick = () => {
+            if (s >= 60) { setUnit(60, true); document.getElementById('rfTime').value = s / 60; }
+            else { setUnit(1, true); document.getElementById('rfTime').value = s; }
+            calcReciprocity();
+        };
+        wrap.appendChild(b);
+    });
+}
+
+function setUnit(u, silent) {
+    rfUnit = u;
+    document.getElementById('uSec').classList.toggle('on', u === 1);
+    document.getElementById('uMin').classList.toggle('on', u === 60);
+    if (!silent) calcReciprocity();
+}
+
+function pickFilm(btn) {
+    document.querySelectorAll('.film').forEach(f => {
+        const on = f === btn;
+        f.classList.toggle('on', on);
+        f.setAttribute('aria-checked', on);
+    });
+    filmKey = btn.dataset.film;
+    calcReciprocity();
+}
+
+/* Clock-style display of the corrected time */
+function bigTime(sec) {
+    if (sec < 1) return { v: formatTime(sec), u: "second" };
+    if (sec < 60) return { v: sec < 10 ? (Math.round(sec * 10) / 10).toString() : Math.round(sec).toString(), u: "seconds" };
+    const t = Math.round(sec);
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    const pad = n => String(n).padStart(2, '0');
+    if (h) return { v: h + ":" + pad(m) + ":" + pad(s), u: "hours" };
+    return { v: m + ":" + pad(s), u: "minutes" };
+}
+function formatLong(sec) {
+    if (sec < 1) return formatTime(sec);
+    if (sec < 60) return (sec < 10 ? sec.toFixed(1) : Math.round(sec)) + "s";
+    const t = Math.round(sec);
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    if (h) return h + "h " + m + "m";
+    return m + "m" + (s ? " " + s + "s" : "");
+}
+
+/* ---------- Dial geometry: log scale 1s → 2h over a 280° sweep ---------- */
+const CX = 150, CY = 150, R_TRAIL = 122, R_METER = 108, SWEEP = 280, START = -140;
+const T_MAX = 7200;
+const frac = t => t <= 1 ? 0 : Math.min(1, Math.log(t) / Math.log(T_MAX));
+const polar = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
+function arcD(r) {
+    const [x0, y0] = polar(r, START), [x1, y1] = polar(r, START + SWEEP);
+    return `M ${x0} ${y0} A ${r} ${r} 0 1 1 ${x1} ${y1}`;
+}
+function buildDial() {
+    ['trackPath','trailPath','progPath'].forEach(id => document.getElementById(id).setAttribute('d', arcD(R_TRAIL)));
+    document.getElementById('meterPath').setAttribute('d', arcD(R_METER));
+    const g = document.getElementById('ticks');
+    const marks = [1,2,4,8,15,30,60,120,240,480,900,1800,3600,7200];
+    const labels = { 1:"1s", 10:"10s", 60:"1m", 600:"10m", 3600:"1h", 7200:"2h" };
+    const ns = "http://www.w3.org/2000/svg";
+    const all = new Set([...marks, ...Object.keys(labels).map(Number)]);
+    all.forEach(t => {
+        const deg = START + frac(t) * SWEEP;
+        const major = labels[t] !== undefined;
+        const [x0, y0] = polar(134, deg), [x1, y1] = polar(major ? 143 : 139, deg);
+        const l = document.createElementNS(ns, 'line');
+        l.setAttribute('x1', x0); l.setAttribute('y1', y0); l.setAttribute('x2', x1); l.setAttribute('y2', y1);
+        l.setAttribute('class', 'tick' + (major ? ' major' : ''));
+        g.appendChild(l);
+        if (major) {
+            const [tx, ty] = polar(156, deg);
+            const tx_ = document.createElementNS(ns, 'text');
+            tx_.setAttribute('x', tx); tx_.setAttribute('y', ty + 4);
+            tx_.setAttribute('text-anchor', 'middle'); tx_.setAttribute('class', 'tick-label');
+            tx_.textContent = labels[t];
+            g.appendChild(tx_);
+        }
+    });
+}
+function setArc(id, f) {
+    const p = document.getElementById(id);
+    const len = p.getTotalLength();
+    p.style.strokeDasharray = f <= 0 ? `0 ${len + 1}` : `${f * len} ${len + 1}`;
+}
+
+function calcReciprocity() {
+    const film = FILMS[filmKey];
+    const raw = parseFloat(document.getElementById('rfTime').value);
+    const err = document.getElementById('rfErr');
+    document.getElementById('filmNote').innerText = film.note + ".";
+
+    document.querySelectorAll('#presets button').forEach(b =>
+        b.classList.toggle('on', raw > 0 && Math.abs(raw * rfUnit - b.dataset.s) < 0.001));
+
+    if (!(raw > 0)) {
+        err.style.display = document.getElementById('rfTime').value === "" ? 'none' : 'block';
+        correctedSec = 0;
+        document.getElementById('rfFinal').innerText = "–";
+        ['rfMetered','rfStops','rfMult'].forEach(id => document.getElementById(id).innerText = "–");
+        setArc('trailPath', 0); setArc('meterPath', 0);
+        updateOpenBtn();
+        return;
+    }
+    err.style.display = 'none';
+
+    const tm = raw * rfUnit;
+    let tc = tm, dev = 0;
+    if (tm > film.threshold) {
+        const r = film.calc(tm);
+        tc = Math.max(tm, r.tc);
+        dev = r.dev || 0;
+    }
+    correctedSec = tc;
+    const stops = Math.log2(tc / tm);
+
+    const bt = bigTime(tc);
+    const big = document.getElementById('rfFinal');
+    big.innerText = bt.v;
+    big.classList.toggle('small', bt.v.length > 5);
+    document.getElementById('rfUnitLabel').innerText = bt.u;
+    document.getElementById('say').innerText = tc === tm ? "No correction. Expose for" : "Open the shutter for";
+
+    document.getElementById('rfMetered').innerText = formatLong(tm);
+    document.getElementById('rfStops').innerText = "+" + stops.toFixed(1) + " stops";
+    document.getElementById('rfMult').innerText = (tc / tm).toFixed(1) + "×";
+
+    setArc('meterPath', frac(tm));
+    setArc('trailPath', frac(tc));
+
+    document.getElementById('rfDev').innerText = (filmKey === 'trix400' && dev < 0)
+        ? "Kodak also recommends cutting development by about " + Math.round(-dev / 5) * 5 + "%."
+        : "";
+
+    const warn = [];
+    if (!film.official) warn.push("Bracket this one: it's a starting point, not manufacturer data.");
+    if (filmKey === 'trix400' && tm > 100) warn.push("Beyond Kodak's 100s table, so this is extrapolated.");
+    if ((filmKey === 'cs800t' || filmKey === 'portra400') && tm > 10) warn.push("Expect some colour shift at this length.");
+    if (tc > T_MAX) warn.push("Longer than the dial's 2-hour scale.");
+    document.getElementById('rfWarn').innerText = warn.join(" ");
+    document.getElementById('rfSrc').innerText = film.source;
+
+    if (!timer.running) resetTimer();
+}
+
+/* ===================== Exposure timer ===================== */
+const timer = { running: false, start: 0, elapsed: 0, raf: 0, wake: null, total: 0 };
+
+function updateOpenBtn() {
+    const b = document.getElementById('openBtn');
+    b.disabled = !(correctedSec >= 1) && !timer.running;
+    b.classList.toggle('running', timer.running);
+    if (timer.running) b.innerText = "Close shutter";
+    else if (timer.elapsed > 0 && timer.elapsed < timer.total) b.innerText = "Resume timer";
+    else b.innerText = correctedSec >= 1 ? "Start exposure timer" : "Timer needs 1s or more";
+}
+
+async function toggleTimer() {
+    if (timer.running) { stopTimer(); return; }
+    if (!(correctedSec >= 1)) return;
+    if (timer.elapsed >= timer.total || timer.total !== correctedSec) { timer.elapsed = 0; timer.total = correctedSec; }
+    timer.running = true;
+    timer.start = performance.now() - timer.elapsed * 1000;
+    try { if ('wakeLock' in navigator) timer.wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+    beep(880, 0.08);
+    updateOpenBtn();
+    tick();
+}
+
+function tick() {
+    if (!timer.running) return;
+    timer.elapsed = (performance.now() - timer.start) / 1000;
+    const remaining = Math.max(0, timer.total - timer.elapsed);
+    const bt = bigTime(Math.ceil(remaining));
+    document.getElementById('say').innerText = "Shutter open. Remaining";
+    const big = document.getElementById('rfFinal');
+    big.innerText = remaining < 1 ? "0" : bt.v;
+    document.getElementById('rfUnitLabel').innerText = bt.u;
+    setArc('progPath', frac(timer.total) * Math.min(1, timer.elapsed / timer.total));
+    if (remaining <= 0) { finishTimer(); return; }
+    timer.raf = requestAnimationFrame(tick);
+}
+
+function stopTimer() {
+    timer.running = false;
+    cancelAnimationFrame(timer.raf);
+    releaseWake();
+    updateOpenBtn();
+}
+
+function finishTimer() {
+    stopTimer();
+    document.getElementById('say').innerText = "Done. Close the shutter";
+    document.getElementById('rfFinal').innerText = "0";
+    try { navigator.vibrate && navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {}
+    beep(660, 0.15); setTimeout(() => beep(660, 0.15), 250); setTimeout(() => beep(990, 0.35), 500);
+    document.getElementById('openBtn').innerText = "Start again";
+}
+
+function resetTimer() {
+    if (timer.running) stopTimer();
+    timer.elapsed = 0; timer.total = correctedSec;
+    setArc('progPath', 0);
+    if (correctedSec > 0) {
+        const bt = bigTime(correctedSec);
+        document.getElementById('rfFinal').innerText = bt.v;
+        document.getElementById('rfUnitLabel').innerText = bt.u;
+        document.getElementById('say').innerText = "Open the shutter for";
+    }
+    updateOpenBtn();
+}
+
+function releaseWake() { try { timer.wake && timer.wake.release(); } catch (e) {} timer.wake = null; }
+
+let audioCtx = null;
+function beep(freq, dur) {
+    try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; o.type = 'sine';
+        g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur + 0.02);
+    } catch (e) {}
+}
+
+document.addEventListener('visibilitychange', async () => {
+    if (timer.running && document.visibilityState === 'visible') {
+        try { if ('wakeLock' in navigator) timer.wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+    }
+});
+
+/* ===================== Init ===================== */
+document.getElementById('rfTime').addEventListener('input', calcReciprocity);
 populate();
+buildPresets();
+buildDial();
+calcReciprocity();
+calculate();
 </script>
 </body>
 </html>
