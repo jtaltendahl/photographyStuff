@@ -169,6 +169,19 @@ body.night .open-btn.running { color: var(--sodium); }
 .err { color: var(--warn); font-size: 13px; margin: -6px 0 14px; display: none; }
 
 /* ---------- Metering view ---------- */
+.scene { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 28px; }
+.scene button {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    height: 44px; border-radius: 99px; cursor: pointer;
+    background: none; border: 1px solid var(--hair); color: var(--haze);
+    font: 500 17px var(--edge); letter-spacing: 0.05em;
+}
+.scene button svg { width: 16px; height: 16px; }
+.scene button.on { background: var(--star); border-color: var(--star); color: var(--sky-deep); }
+body.night .scene button.on { color: #000; }
+.scene-view { display: none; }
+.scene-view.on { display: block; }
+
 .field { margin-bottom: 20px; }
 .field > span { display: block; font-size: 14px; color: var(--haze); margin-bottom: 8px; }
 .sel { position: relative; }
@@ -178,36 +191,105 @@ body.night .open-btn.running { color: var(--sodium); }
 }
 .sel select {
     width: 100%; background: none; border: 0; border-bottom: 1.5px solid var(--faint); border-radius: 0;
-    padding: 4px 24px 8px 0; font: 500 30px var(--edge); letter-spacing: 0.02em;
+    padding: 4px 22px 8px 0; font: 500 30px var(--edge); letter-spacing: 0.02em;
     -webkit-appearance: none; appearance: none; cursor: pointer; outline: none;
+    font-variant-numeric: tabular-nums;
 }
 .sel select:focus { border-bottom-color: var(--sodium); }
-.sel select:disabled { opacity: .3; }
 .sel select option { background: #16223a; color: #e8ecf4; font-size: 16px; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.sel.huge select { font-size: 56px; padding-bottom: 4px; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.trio .sel select { font-size: 26px; }
 
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 0 22px; cursor: pointer; }
-.switch-row strong { display: block; font-weight: 500; font-size: 15px; }
-.switch-row small { display: block; font-size: 13px; color: var(--faint); margin-top: 2px; }
-.switch { position: relative; width: 46px; height: 28px; flex: none; }
-.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
-.switch .track { position: absolute; inset: 0; border-radius: 99px; background: var(--dusk); border: 1px solid var(--hair); transition: background .2s; }
-.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--haze); transition: transform .22s, background .2s; }
-.switch input:checked + .track { background: var(--sodium); }
-.switch input:checked + .track::after { transform: translateX(18px); background: #fff; }
-body.night .switch input:checked + .track::after { background: #000; }
-.switch input:focus-visible + .track { outline: 2px solid var(--sodium); outline-offset: 3px; }
+/* Zone scale: Zone 0 (black) to Zone X (paper white) */
+.zones { position: relative; margin: 30px 0 6px; padding-top: 34px; }
+.zone-row { display: grid; grid-template-columns: repeat(11, 1fr); border: 1px solid var(--hair); border-radius: 6px; overflow: hidden; }
+.zone { position: relative; height: 46px; background: #000; }
+.zone::before { content: ""; position: absolute; inset: 0; background: var(--star); opacity: var(--o); }
+.zone-labels { display: grid; grid-template-columns: repeat(11, 1fr); margin-top: 7px; }
+.zone-labels span { text-align: center; font: 500 13px var(--edge); color: var(--faint); letter-spacing: 0.03em; }
+.pin { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; transition: left .45s cubic-bezier(.2,.8,.2,1); }
+.pin b {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    font: 600 14px var(--edge); background: var(--sodium); color: #1b0e02;
+    box-shadow: 0 0 14px -2px var(--sodium-glow);
+}
+body.night .pin b { color: #000; }
+.pin i { width: 2px; height: 56px; margin-top: 2px; background: var(--sodium); box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
+.pin.ghost b { background: none; border: 1.5px dashed var(--haze); color: var(--haze); box-shadow: none; }
+.pin.ghost i { background: var(--haze); opacity: .6; }
+.pin.off b { opacity: .45; }
+.zone-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--haze); margin: 14px 0 0; }
+.zone-key span b { font: 600 14px var(--edge); color: var(--sodium); margin-right: 5px; }
 
-.meter-result { margin-top: 10px; padding-top: 22px; border-top: 1px solid var(--hair); display: none; }
-.meter-result .say { font-size: 15px; color: var(--haze); margin: 0; }
-.meter-result .big { font: 500 72px/1 var(--edge); margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
-.meter-result .sub { font-size: 13.5px; color: var(--faint); margin: 0 0 6px; }
+.meter-say { font-size: 15px; color: var(--haze); margin: 28px 0 0; }
+.meter-big { font: 500 76px/1 var(--edge); margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.meter-unit { font: 500 17px var(--edge); letter-spacing: 0.06em; color: var(--haze); }
+.meter-note { font-size: 13.5px; line-height: 1.5; color: var(--haze); margin: 14px 0 0; }
+.meter-note.warn { color: var(--warn); }
+.meter-note:empty { display: none; }
+.opt-field { margin-top: 30px; }
+.opt-field .lead small { color: var(--faint); font-size: 13px; }
+.opt-field .sel select { font-size: 34px; }
+.verdict { margin: 16px 0 0; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--hair); font-size: 14px; line-height: 1.5; color: var(--haze); }
+.verdict strong { display: block; font: 600 20px var(--edge); letter-spacing: 0.03em; color: var(--star); margin-bottom: 2px; }
+.verdict.ok strong { color: var(--good, #7ee2a8); }
+body.night .verdict.ok strong { color: var(--star); }
+.verdict.edge strong { color: var(--sodium); }
+.verdict.blown { border-color: var(--warn); }
+.verdict.blown strong { color: var(--warn); }
+.verdict:empty { display: none; }
+.pin.bright b { background: var(--star); color: var(--sky-deep); box-shadow: 0 0 14px -2px rgba(255,255,255,.5); }
+.pin.bright i { background: var(--star); }
+body.night .pin.bright b { color: #000; }
+
+.zone-link {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; padding: 0;
+    background: none; border: 0; cursor: pointer;
+    font: 500 14px var(--body); color: var(--sodium);
+    text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+.zone-link svg { width: 16px; height: 16px; flex: none; }
+
+/* ---------- Zone reference sheet ---------- */
+.sheet-backdrop {
+    position: fixed; inset: 0; z-index: 20; background: rgba(2,4,9,.72);
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
+    max-width: 440px; margin: 0 auto; max-height: 88vh; overflow-y: auto;
+    background: var(--sky); border: 1px solid var(--hair); border-bottom: 0;
+    border-radius: 20px 20px 0 0; padding: 10px 22px calc(28px + env(safe-area-inset-bottom));
+    transform: translateY(105%); transition: transform .32s cubic-bezier(.2,.8,.2,1);
+    -webkit-overflow-scrolling: touch;
+}
+body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
+body.sheet-open .sheet { transform: none; }
+body.sheet-open { overflow: hidden; }
+.sheet-grip { width: 40px; height: 4px; border-radius: 4px; background: var(--faint); margin: 0 auto 16px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.sheet-head h2 { margin: 0; font: 500 28px var(--edge); letter-spacing: 0.02em; }
+.sheet-close {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--hair); background: none;
+    color: var(--haze); cursor: pointer; display: grid; place-items: center;
+}
+.sheet-close svg { width: 16px; height: 16px; }
+.sheet-intro { font-size: 14px; line-height: 1.55; color: var(--haze); margin: 0 0 18px; }
+.zone-group { font: 500 16px var(--edge); letter-spacing: 0.05em; color: var(--faint); margin: 22px 0 6px; }
+.zref { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--hair); }
+.zref .sw { position: relative; width: 44px; height: 44px; border-radius: 8px; background: #000; border: 1px solid var(--hair); overflow: hidden; }
+.zref .sw::before { content: ""; position: absolute; inset: 0; background: var(--star); opacity: var(--o); }
+.zref .sw span { position: absolute; inset: 0; display: grid; place-items: center; font: 600 16px var(--edge); color: var(--c); z-index: 1; }
+.zref h3 { margin: 0; font: 600 18px var(--edge); letter-spacing: 0.02em; }
+.zref p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--haze); }
+.zref p em { font-style: normal; color: var(--faint); }
+
 .send-btn {
-    margin-top: 18px; width: 100%; height: 52px; border-radius: 99px; cursor: pointer;
+    margin-top: 24px; width: 100%; height: 54px; border-radius: 99px; cursor: pointer;
     background: none; border: 1px solid var(--sodium); color: var(--sodium);
     font: 600 18px var(--edge); letter-spacing: 0.05em;
 }
-
 .foot { margin-top: 36px; font-size: 12px; color: var(--faint); text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -296,50 +378,100 @@ body.night .switch input:checked + .track::after { background: #000; }
 
     <!-- ================= METERING ================= -->
     <main id="meterTab" class="view">
-        <div class="field">
-            <span>Film</span>
-            <div class="sel">
-                <select id="filmSelect" onchange="calculate()">
-                    <option value="1.35">Kodak Portra 400</option>
-                    <option value="1.53">Kodak Tri-X 400</option>
-                    <option value="1.28">Kodak T-Max 400</option>
-                </select>
-            </div>
+        <div class="scene" role="group" aria-label="Lighting">
+            <button id="sceneNight" class="on" onclick="setScene('night')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+                Night
+            </button>
+            <button id="sceneDay" onclick="setScene('day')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                Day
+            </button>
         </div>
 
-        <div class="pair">
-            <div class="field">
-                <span id="shadLabel">Shadow, 1° spot</span>
-                <div class="sel"><select id="shadowSelect" onchange="calculate()"></select></div>
-            </div>
-            <div class="field">
-                <span>Highlight, 1° spot</span>
-                <div class="sel"><select id="highSelect" onchange="calculate()"></select></div>
-            </div>
-        </div>
+        <!-- Night: highlight reading slowed by two stops -->
+        <section id="nightView" class="scene-view on">
+            <p class="lead">Highlight spot reading</p>
+            <div class="sel huge"><select id="nHigh" onchange="calcNight()" aria-label="Highlight spot reading"></select></div>
 
-        <label class="switch-row" for="euToggle">
-            <span>
-                <strong>Shadow reads E.u.</strong>
-                <small>Too dark to meter, so expose from the highlight</small>
-            </span>
-            <span class="switch">
-                <input type="checkbox" id="euToggle" onchange="toggleEU(); calculate()">
-                <span class="track"></span>
-            </span>
-        </label>
+            <p class="meter-say">Slowed two stops, expose for</p>
+            <div class="meter-big" id="nBig">–</div>
+            <div class="meter-unit" id="nUnit"></div>
 
-        <div id="results" class="meter-result">
-            <p class="say">Final exposure</p>
-            <div class="big" id="finalVal">–</div>
-            <p class="sub"><span id="recipNote"></span></p>
-            <div class="details" style="margin-top:14px">
-                <div class="line"><span>Base exposure</span><b id="baseVal">–</b></div>
-                <div class="line"><span id="statLabel">Contrast range</span><b id="stopDiff">–</b></div>
+            <div class="zones" aria-hidden="true">
+                <div class="pin ghost" id="nPinMeter"><b>H</b><i></i></div>
+                <div class="pin" id="nPinHigh"><b>H</b><i></i></div>
+                <div class="pin bright" id="nPinBright" hidden><b>B</b><i></i></div>
+                <div class="zone-row" id="nZoneRow"></div>
+                <div class="zone-labels" id="nZoneLabels"></div>
             </div>
+            <p class="meter-note">The highlight moves from Zone V, where the meter puts it, to Zone VII.</p>
+            <button class="zone-link" onclick="openZones()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M9 7v10M15 7v10"/></svg>
+                What each zone means
+            </button>
+
+            <div class="opt-field">
+                <p class="lead">Brightest part of the scene <small>(optional)</small></p>
+                <div class="sel"><select id="nBright" onchange="calcNight()" aria-label="Brightest part of the scene spot reading"></select></div>
+            </div>
+            <div class="details" id="nBrightDetails" hidden>
+                <div class="line"><span>Above middle gray</span><b id="nBStops">–</b></div>
+                <div class="line"><span>Lands on</span><b id="nBZone">–</b></div>
+            </div>
+            <div class="verdict" id="nVerdict"></div>
+
             <button class="send-btn" onclick="sendToReciprocity()">Correct for reciprocity</button>
-        </div>
+        </section>
+
+        <!-- Day: three spot readings plotted on the zone scale -->
+        <section id="dayView" class="scene-view">
+            <p class="lead" style="margin-bottom:14px">Spot readings, same aperture</p>
+            <div class="trio">
+                <div class="field"><span>Deep shadow</span><div class="sel"><select id="dShadow" onchange="calcDay()"></select></div></div>
+                <div class="field"><span>Middle gray</span><div class="sel"><select id="dMid" onchange="calcDay()"></select></div></div>
+                <div class="field"><span>Highlight</span><div class="sel"><select id="dHigh" onchange="calcDay()"></select></div></div>
+            </div>
+
+            <div class="zones" aria-hidden="true">
+                <div class="pin" id="dPinS"><b>S</b><i></i></div>
+                <div class="pin" id="dPinM"><b>M</b><i></i></div>
+                <div class="pin" id="dPinH"><b>H</b><i></i></div>
+                <div class="zone-row" id="dZoneRow"></div>
+                <div class="zone-labels" id="dZoneLabels"></div>
+            </div>
+            <div class="zone-key">
+                <span><b>S</b><span id="dKeyS"></span></span>
+                <span><b>M</b>Zone V</span>
+                <span><b>H</b><span id="dKeyH"></span></span>
+            </div>
+            <button class="zone-link" onclick="openZones()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M9 7v10M15 7v10"/></svg>
+                What each zone means
+            </button>
+
+            <div class="details">
+                <div class="line"><span>Shadow to middle gray</span><b id="dSM">–</b></div>
+                <div class="line"><span>Middle gray to highlight</span><b id="dMH">–</b></div>
+                <div class="line"><span>Shadow to highlight</span><b id="dSH">–</b></div>
+            </div>
+            <p class="meter-note" id="dNote"></p>
+            <p class="meter-note warn" id="dWarn"></p>
+        </section>
     </main>
+
+    <div class="sheet-backdrop" onclick="closeZones()"></div>
+    <aside class="sheet" id="zoneSheet" role="dialog" aria-modal="true" aria-labelledby="zoneTitle" aria-hidden="true">
+        <div class="sheet-grip"></div>
+        <div class="sheet-head">
+            <h2 id="zoneTitle">The zone system</h2>
+            <button class="sheet-close" onclick="closeZones()" aria-label="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <p class="sheet-intro">Each zone is one stop apart. Whatever you meter lands on Zone V, middle gray. Give it one more stop and it moves up a zone, one less and it moves down.</p>
+        <div id="zoneList"></div>
+    </aside>
 
     <p class="foot">The moon button switches to red light to keep your night vision.</p>
 </div>
@@ -357,34 +489,24 @@ function toggleNight() {
 }
 try { if (localStorage.getItem('fnm-night') === '1') toggleNight(); } catch (e) {}
 
-/* ===================== METERING (original logic) ===================== */
-const speeds = [
-    { l: "1/8000", v: 1/8000 }, { l: "1/4000", v: 1/4000 }, { l: "1/2000", v: 1/2000 },
-    { l: "1/1000", v: 1/1000 }, { l: "1/500", v: 1/500 }, { l: "1/250", v: 1/250 },
-    { l: "1/125", v: 1/125 }, { l: "1/60", v: 1/60 }, { l: "1/30", v: 1/30 },
-    { l: "1/15", v: 1/15 }, { l: "1/8", v: 1/8 }, { l: "1/4", v: 1/4 },
-    { l: "1/2", v: 0.5 }, { l: "1\"", v: 1 }, { l: "2\"", v: 2 },
-    { l: "4\"", v: 4 }, { l: "8\"", v: 8 }, { l: "15\"", v: 15 },
-    { l: "30\"", v: 30 }, { l: "45\"", v: 45 }, { l: "60\"", v: 60 }
+/* ===================== METERING ===================== */
+/* Spot-meter shutter speeds in full stops. Each step is exactly one stop,
+   so stop differences come from list positions, not from the rounded labels. */
+const SPEED_LABELS = [
+    "1/8000","1/4000","1/2000","1/1000","1/500","1/250","1/125","1/60","1/30","1/15","1/8","1/4","1/2",
+    "1\"","2\"","4\"","8\"","15\"","30\"","1m","2m","4m","8m","16m"
 ];
-let lastBaseExposure = null;
+const INPUT_MAX = SPEED_LABELS.indexOf("4m");
+const ROMAN = ["0","I","II","III","IV","V","VI","VII","VIII","IX","X"];
 
-function populate() {
-    const s = document.getElementById('shadowSelect');
-    const h = document.getElementById('highSelect');
-    speeds.forEach(sp => {
-        let o = document.createElement('option');
-        o.value = sp.v; o.text = sp.l;
-        s.add(o.cloneNode(true)); h.add(o);
-    });
-    s.value = 4; h.value = 1/15;
+function labelSeconds(l) {
+    if (l.startsWith("1/")) return 1 / parseFloat(l.slice(2));
+    if (l.endsWith("\"")) return parseFloat(l);
+    const m = l.match(/^(\d+)m(\d+)?$/);
+    return parseInt(m[1]) * 60 + (m[2] ? parseInt(m[2]) : 0);
 }
 
-function toggleEU() {
-    const isEU = document.getElementById('euToggle').checked;
-    document.getElementById('shadowSelect').disabled = isEU;
-    document.getElementById('shadLabel').style.opacity = isEU ? "0.35" : "1";
-}
+let lastBaseExposure = null; // night result, handed to the Reciprocity tab
 
 function formatTime(val) {
     if (val >= 1) {
@@ -393,44 +515,176 @@ function formatTime(val) {
         let s = Math.round(val % 60);
         return s === 0 ? m + "m" : m + "m " + s + "s";
     }
-    const standard = [2, 4, 8, 15, 30, 60, 125, 250, 500, 1000];
+    const standard = [2, 3, 4, 5, 6, 8, 10, 13, 15, 20, 25, 30, 40, 50, 60, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000];
     let den = 1 / val;
     let closest = standard.reduce((prev, curr) => Math.abs(curr - den) < Math.abs(prev - den) ? curr : prev);
     return "1/" + closest;
 }
 
-function calculate() {
-    const isEU = document.getElementById('euToggle').checked;
-    const tHigh = parseFloat(document.getElementById('highSelect').value);
-    const exponent = parseFloat(document.getElementById('filmSelect').value);
-    let tBase;
-
-    if (isEU) {
-        // Highlight anchor: place highlight 2.5 stops above gray (2^2.5 ≈ 5.65)
-        tBase = tHigh * 5.65;
-        document.getElementById('statLabel').innerText = "Placement";
-        document.getElementById('stopDiff').innerText = "Highlight";
-    } else {
-        const tShad = parseFloat(document.getElementById('shadowSelect').value);
-        tBase = tShad / 4; // Shadow anchor: 2 stops below gray
-        let diff = Math.log2(tShad / tHigh);
-        document.getElementById('statLabel').innerText = "Contrast range";
-        document.getElementById('stopDiff').innerText = diff.toFixed(1) + " stops";
-    }
-
-    let tFinal = tBase >= 1 ? Math.pow(tBase, exponent) : tBase;
-    lastBaseExposure = tBase;
-
-    document.getElementById('baseVal').innerText = formatTime(tBase);
-    document.getElementById('finalVal').innerText = formatTime(tFinal);
-    document.getElementById('recipNote').innerText = tBase >= 1 ? "Includes this tab's reciprocity factor" : "Short enough that no reciprocity correction is needed";
-    document.getElementById('results').style.display = 'block';
+function fillSpeeds(id, def) {
+    const s = document.getElementById(id);
+    for (let i = 0; i <= INPUT_MAX; i++) s.add(new Option(SPEED_LABELS[i], i));
+    s.value = SPEED_LABELS.indexOf(def);
 }
 
-function clearAll() {
-    document.getElementById('euToggle').checked = false;
-    toggleEU();
-    document.getElementById('results').style.display = 'none';
+function buildZoneScale(rowId, labelsId) {
+    const row = document.getElementById(rowId), lab = document.getElementById(labelsId);
+    for (let z = 0; z <= 10; z++) {
+        const c = document.createElement('div');
+        c.className = 'zone'; c.style.setProperty('--o', (z / 10).toFixed(2));
+        row.appendChild(c);
+        const t = document.createElement('span'); t.textContent = ROMAN[z]; lab.appendChild(t);
+    }
+}
+
+function placePin(id, zone) {
+    const p = document.getElementById(id);
+    const z = Math.max(-0.45, Math.min(10.45, zone));
+    p.style.left = ((z + 0.5) / 11 * 100) + "%";
+    p.classList.toggle('off', zone < -0.2 || zone > 10.2);
+}
+
+function zoneName(z) {
+    if (z < -0.2) return "below Zone 0";
+    if (z > 10.2) return "above Zone X";
+    const r = Math.round(z * 3) / 3;
+    const base = Math.floor(r + 1e-9);
+    const t = Math.round((r - base) * 3);
+    return "Zone " + ROMAN[base] + (t === 1 ? " +⅓" : t === 2 ? " +⅔" : "");
+}
+
+function fmtStops(n) {
+    const thirds = Math.round(Math.abs(n) * 3);
+    const whole = Math.floor(thirds / 3), rem = thirds % 3;
+    const frac = rem === 1 ? "⅓" : rem === 2 ? "⅔" : "";
+    const txt = (whole ? whole : "") + frac || "0";
+    return txt + (thirds === 3 || (whole === 0 && rem) ? " stop" : " stops");
+}
+
+function setScene(s) {
+    document.getElementById('nightView').classList.toggle('on', s === 'night');
+    document.getElementById('dayView').classList.toggle('on', s === 'day');
+    document.getElementById('sceneNight').classList.toggle('on', s === 'night');
+    document.getElementById('sceneDay').classList.toggle('on', s === 'day');
+}
+
+/* Night: take the highlight reading and slow it two stops, placing it on Zone VII */
+function calcNight() {
+    const i = parseInt(document.getElementById('nHigh').value);
+    const out = i + 2;
+    const sec = out < SPEED_LABELS.length ? labelSeconds(SPEED_LABELS[out]) : labelSeconds(SPEED_LABELS[i]) * 4;
+    lastBaseExposure = sec;
+    const bt = bigTime(sec);
+    document.getElementById('nBig').innerText = bt.v;
+    document.getElementById('nUnit').innerText = bt.u;
+    placePin('nPinMeter', 5);
+    placePin('nPinHigh', 7);
+
+    /* Optional brightest reading. Anything that meters at the exposure time lands on Zone V,
+       so the brightest spot sits (exposure index - brightest index) stops above middle gray. */
+    const bVal = document.getElementById('nBright').value;
+    const pin = document.getElementById('nPinBright');
+    const det = document.getElementById('nBrightDetails');
+    const v = document.getElementById('nVerdict');
+    if (bVal === "") {
+        pin.hidden = true; det.hidden = true; v.innerHTML = ""; v.className = "verdict";
+        return;
+    }
+    const b = parseInt(bVal);
+    const above = out - b;          // stops above middle gray
+    const zone = 5 + above;
+    pin.hidden = false; det.hidden = false;
+    placePin('nPinBright', zone);
+    document.getElementById('nBStops').innerText = (above >= 0 ? "+" : "−") + fmtStops(above);
+    document.getElementById('nBZone').innerText = zoneName(zone);
+
+    let cls, head, body;
+    if (b > i) {
+        cls = "edge"; head = "Check this reading";
+        body = "It reads darker than your highlight, so it isn't the brightest part of the scene.";
+    } else if (zone <= 8) {
+        cls = "ok"; head = "Holds detail";
+        body = "It will print as a bright tone with texture.";
+    } else if (zone === 9) {
+        cls = "edge"; head = "Nearly white";
+        body = "Zone IX. Very little texture left, but not pure white.";
+    } else if (zone === 10) {
+        cls = "blown"; head = "Pure white";
+        body = "Zone X. No texture: it will print as paper white.";
+    } else {
+        cls = "blown"; head = "Completely blown out";
+        body = (zone - 10) + (zone - 10 === 1 ? " stop" : " stops") + " past Zone X. Fine for a street lamp or lit sign; shorten the exposure if you need detail there.";
+    }
+    v.className = "verdict " + cls;
+    v.innerHTML = "<strong>" + head + "</strong>" + body;
+}
+
+/* ---------- Zone reference sheet ---------- */
+const ZONE_INFO = [
+    ["Pure black", "Maximum black of the print. No tone or detail.", "Night: open sky away from lights, deep unlit voids."],
+    ["Near black", "The first step above pure black. A hint of tone, but no texture.", "Night: dark sky near the horizon, deep doorways."],
+    ["First texture", "The darkest value where you can just see texture. Shadows start to have substance.", "Night: dark pavement, unlit tree trunks."],
+    ["Textured shadow", "Dark materials with clear, full detail. Often where you want important shadows to land.", "Day: dark foliage in shade. Night: walls lit only by spill light."],
+    ["Open shadow", "Shadows with plenty of detail. A dark-middle tone.", "Day: landscape shadows, dark stone."],
+    ["Middle gray", "18% gray, the tone a light meter assumes. Whatever you meter lands here.", "Day: clear north sky, gray stone, weathered wood."],
+    ["Light middle", "Lighter than average, with full detail.", "Day: light stone, shadows on sunlit snow."],
+    ["Light with texture", "Light tones with full texture. Where the Night mode puts your highlight.", "Night: lit building fronts, pools of streetlight on the ground."],
+    ["Bright highlight", "The last zone with real texture and delicate detail.", "Day: textured snow, white walls in sun."],
+    ["Nearly white", "Close to pure white. Only slight tone, no real texture.", "Night: lit windows, signs, snow under a streetlight."],
+    ["Pure white", "Paper white. No tone at all.", "Night: bare light sources, specular glints and reflections."]
+];
+function buildZoneSheet() {
+    const list = document.getElementById('zoneList');
+    const groups = { 0: "Dark values", 4: "Middle values", 7: "Light values" };
+    ZONE_INFO.forEach(([title, desc, ex], z) => {
+        if (groups[z]) {
+            const g = document.createElement('div'); g.className = 'zone-group'; g.textContent = groups[z];
+            list.appendChild(g);
+        }
+        const row = document.createElement('div'); row.className = 'zref';
+        row.innerHTML = '<div class="sw" style="--o:' + (z / 10).toFixed(2) + '"><span style="--c:' + (z >= 6 ? '#0b1322' : 'var(--star)') + '">' + ROMAN[z] + '</span></div>' +
+            '<div><h3>Zone ' + ROMAN[z] + ' · ' + title + '</h3><p>' + desc + ' <em>' + ex + '</em></p></div>';
+        list.appendChild(row);
+    });
+}
+let sheetReturn = null;
+function openZones() {
+    sheetReturn = document.activeElement;
+    document.body.classList.add('sheet-open');
+    const sh = document.getElementById('zoneSheet');
+    sh.setAttribute('aria-hidden', 'false'); sh.scrollTop = 0;
+    sh.querySelector('.sheet-close').focus();
+}
+function closeZones() {
+    document.body.classList.remove('sheet-open');
+    document.getElementById('zoneSheet').setAttribute('aria-hidden', 'true');
+    if (sheetReturn) sheetReturn.focus();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('sheet-open')) closeZones(); });
+
+/* Day: middle gray sits on Zone V; every stop slower is one zone darker */
+function calcDay() {
+    const s = parseInt(document.getElementById('dShadow').value);
+    const m = parseInt(document.getElementById('dMid').value);
+    const h = parseInt(document.getElementById('dHigh').value);
+    const zS = 5 - (s - m), zH = 5 - (h - m);
+
+    placePin('dPinS', zS); placePin('dPinM', 5); placePin('dPinH', zH);
+    document.getElementById('dKeyS').innerText = zoneName(zS);
+    document.getElementById('dKeyH').innerText = zoneName(zH);
+    document.getElementById('dSM').innerText = fmtStops(s - m);
+    document.getElementById('dMH').innerText = fmtStops(m - h);
+    document.getElementById('dSH').innerText = fmtStops(s - h);
+
+    document.getElementById('dNote').innerText =
+        "Exposing at the middle gray reading (" + SPEED_LABELS[m] + ") puts it on Zone V.";
+
+    const warn = [];
+    if (s < m) warn.push("The shadow reads brighter than middle gray. Check the readings.");
+    if (h > m) warn.push("The highlight reads darker than middle gray. Check the readings.");
+    if (zS < -0.2) warn.push("The shadow falls below Zone 0 and will have no detail.");
+    if (zH > 10.2) warn.push("The highlight falls above Zone X and will blow out.");
+    document.getElementById('dWarn').innerText = warn.join(" ");
 }
 
 function sendToReciprocity() {
@@ -745,11 +999,19 @@ document.addEventListener('visibilitychange', async () => {
 
 /* ===================== Init ===================== */
 document.getElementById('rfTime').addEventListener('input', calcReciprocity);
-populate();
 buildPresets();
 buildDial();
 calcReciprocity();
-calculate();
+fillSpeeds('nHigh', '1"'); fillSpeeds('dShadow', '1/15'); fillSpeeds('dMid', '1/125'); fillSpeeds('dHigh', '1/1000');
+buildZoneScale('nZoneRow','nZoneLabels'); buildZoneScale('dZoneRow','dZoneLabels');
+(function () {
+    const b = document.getElementById('nBright');
+    b.add(new Option("None", ""));
+    for (let i = 0; i <= INPUT_MAX; i++) b.add(new Option(SPEED_LABELS[i], i));
+    b.value = "";
+})();
+buildZoneSheet();
+calcNight(); calcDay();
 </script>
 </body>
 </html>
